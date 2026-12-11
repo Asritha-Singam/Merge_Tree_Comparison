@@ -307,6 +307,39 @@ Java and C++):
 At 800 nodes the gap is 29 to 160 times, and Java takes 6 to 12 s per pair
 against 0.1 to 0.2 s for C++.
 
+### Time test (Java vs C++)
+
+Wall-clock time of one whole run (start the process, read both trees,
+compute, write the output, exit), on the **same 506 test pairs**. Runs were
+done **one at a time** (no parallel workers), so they do not slow each other
+down. Java was compiled once with `javac` and run with default settings.
+
+| Program | Set | Java s (median / max) | C++ s (median / max) | Java / C++ (median) |
+|---|---|---|---|---|
+| CO-MTED     | examples | 0.183 / 0.242 | 0.025 / 0.083 | 7x  |
+| CO-MTED     | w1       | 0.353 / 0.431 | 0.028 / 0.073 | 13x |
+| CW-MTED     | examples | 0.176 / 0.229 | 0.024 / 0.140 | 7x  |
+| CW-MTED     | w1       | 0.412 / 0.773 | 0.026 / 0.067 | 16x |
+| Bottleneck  | examples | 0.151 / 0.211 | 0.026 / 0.060 | 6x  |
+| Bottleneck  | w1       | 0.244 / 0.317 | 0.018 / 0.030 | 14x |
+| Wasserstein | examples | 0.158 / 0.277 | 0.023 / 0.027 | 7x  |
+| Wasserstein | w1       | 0.225 / 0.312 | 0.024 / 0.067 | 9x  |
+
+- All 2,024 runs (506 pairs x 4 programs) take **about 8 minutes in Java**
+  and **about 51 seconds in C++**.
+- On the test pairs one C++ run takes **15 to 30 ms**; Java takes **0.15 to
+  0.4 s**, so C++ is **6 to 16 times** faster.
+- Part of Java's time is only starting the Java runtime: an empty Java
+  program already takes about **0.08 s**. On the small `examples` trees this
+  is about half of Java's time. On the bigger `w1` trees the real work
+  dominates, which is why the gap grows there (and grows much more on big
+  trees: 6 to 12 s vs 0.1 to 0.2 s at 800 nodes, see above).
+- The first few runs of a new `.exe` on Windows can take up to 10 s each,
+  because the antivirus scans the file. This is not computing time; those
+  runs were measured again after the scan.
+- The `avg` times in the `results/*/summary.txt` files are **not** this test:
+  those runs used 11 parallel workers, so each run was slowed by the others.
+
 ### Status of the C++ conversion plan
 
 | Plan item | Status | Where |
@@ -315,6 +348,7 @@ against 0.1 to 0.2 s for C++.
 | Correct / validated against Java | Done | In the programs this shows up as the same distances on all 506 test pairs (some differ only in the last digit), while CO/CW-MTED pairings often differ, always by equal-cost ties ) |
 | Efficient | Done | Flat array, O(n) extra memory, no objects |
 | Memory advantage over Java | Done, measured | 8 to 21 times less memory on the 506 test pairs; 29 to 160 times on 800-node random trees (memory test above) |
+| Speed advantage over Java | Done, measured | 6 to 16 times faster per run on the 506 test pairs (about 8 min vs 51 s for all 2,024 runs); 6 to 12 s vs 0.1 to 0.2 s on 800-node trees (time test above) |
 | Flat-array tree representation | Done | `CO-MTED.cpp` lines 37-50: nodes in post-order, values and children in contiguous arrays (`childStart` / `childList`) |
 
 ## Small notes
